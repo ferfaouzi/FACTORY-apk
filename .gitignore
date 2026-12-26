@@ -1,0 +1,6 @@
+.env
+*.jks
+/build/
+/dist/
+.idea/
+.DS_Store

@@ -1,0 +1,98 @@
+name: Android build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/mobile
+    env:
+      FLUTTER_VERSION: 3.50.4
+      ARTIFACT: ViralFactory-AI-2027-v1.0.0-debug
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Installer FFmpeg pour les tests de rendu
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Versions
+        run: |
+          java -version
+          flutter --version
+          ffmpeg -version | head -1
+
+      - run: flutter pub get
+
+      - name: Code généré à jour
+        run: |
+          dart run build_runner build
+          git diff --exit-code -- lib
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed .
+
+      - run: flutter analyze
+
+      - name: Tests
+        run: |
+          mkdir -p build/reports
+          EXAMPLE_OUT="$PWD/build/reports" flutter test --file-reporter json:build/reports/tests.json
+
+      - run: flutter build apk --debug
+
+      - name: Vérifier l'APK, sa taille et son SHA-256
+        run: |
+          apk=build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$apk" || { echo "::error::APK absent ou vide"; exit 1; }
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify "$apk"
+          mkdir -p build/artifact
+          cp "$apk" "build/artifact/$ARTIFACT.apk"
+          cd build/artifact
+          sha256sum "$ARTIFACT.apk" | tee "$ARTIFACT.apk.sha256"
+          {
+            echo "### $ARTIFACT"
+            echo "- Taille : $(stat -c %s "$ARTIFACT.apk") octets"
+            echo "- SHA-256 : $(cut -d' ' -f1 "$ARTIFACT.apk.sha256")"
+            echo "- Commit : $GITHUB_SHA"
+            echo "- Date : $(date -u +%FT%TZ)"
+          } | tee build-info.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: apps/mobile/build/artifact/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rapports-de-tests
+          path: apps/mobile/build/reports/
+          if-no-files-found: warn
