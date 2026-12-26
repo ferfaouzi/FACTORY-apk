@@ -17,9 +17,13 @@ est un Android 11 x86_64 sans Internet et sans accélération matérielle.
 | Montage FFmpeg : scènes, transitions, sous-titres arabes, musique originale | Émulateur et Linux |
 | Bibliothèque FFmpeg arm64 de l'APK, celle des vrais téléphones | Exemple complet monté avec un simulateur de processeur ARM, image correcte |
 | Reprise d'un montage après la fermeture de l'application | Émulateur |
+| Modification et suppression de scènes, durée recalculée | Émulateur |
+| Message d'erreur clair quand aucune voix n'est installée | Émulateur |
 | Conservation des projets après arrêt forcé et mise à jour | Émulateur |
-| Lecture du MP4 dans l'application | @LECTURE@ |
-| Ouverture du partage Android | @PARTAGE@ |
+| Lecture du MP4 dans l'application | Émulateur |
+| Export final MP4 en 720p (scène de 3 s) | Émulateur, H.264 et AAC, 90 images |
+| Déclenchement du partage Android | Émulateur, qui n'a que le Bluetooth comme destination |
+| Enregistrement dans la galerie | Émulateur, fichier retrouvé dans la médiathèque Android |
 | Exemple tunisien de 30 secondes en 720 x 1280 | MP4 produit sur Linux avec le même code de montage |
 
 Tests automatiques : 41 réussis sur 41. `flutter analyze` : aucun problème.
@@ -45,10 +49,9 @@ Rien.
 Ces fonctions sont codées mais n'ont pas été essayées sur un appareil :
 
 - téléphone Android réel, donc performances réelles
-- import de photos et vidéos par le sélecteur Android
+- choix d'une photo ou d'une vidéo dans le sélecteur Android (l'émulateur n'en a pas)
 - voix du téléphone et enregistrement au micro
-- enregistrement dans la galerie
-- export final en 720p et 1080p sur Android (l'aperçu rapide a été testé)
+- export final en 1080p, et export final 720p de 30 s, sur Android
 - réception de la vidéo par l'application TikTok
 - IA de texte avec un vrai fournisseur (testée avec un serveur local simulé)
 

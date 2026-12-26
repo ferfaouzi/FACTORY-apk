@@ -86,6 +86,7 @@ class JobTile extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: SelectableText(
                   job.error ?? 'SHA-256 : ${job.sha256}',
+                  minLines: 1,
                   maxLines: 6,
                   textDirection: TextDirection.ltr,
                   style: Theme.of(context).textTheme.bodySmall,

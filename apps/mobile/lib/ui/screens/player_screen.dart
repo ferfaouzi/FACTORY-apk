@@ -60,11 +60,18 @@ class _Player extends StatefulWidget {
 
 class _PlayerState extends State<_Player> {
   late final _controller = VideoPlayerController.file(widget.file);
+
+  /// Le partage et les autorisations passent devant l'application sans la
+  /// fermer : la vidéo doit s'arrêter derrière.
+  late final AppLifecycleListener _lifecycle;
   Object? _error;
 
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(
+      onInactive: () => unawaited(_controller.pause()),
+    );
     unawaited(_open());
   }
 
@@ -81,6 +88,7 @@ class _PlayerState extends State<_Player> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     unawaited(_controller.dispose());
     super.dispose();
   }
