@@ -27,6 +27,7 @@ est un Android 11 x86_64 sans Internet et sans accélération matérielle.
 | Exemple tunisien de 30 secondes en 720 x 1280 | MP4 produit sur Linux avec le même code de montage |
 
 Tests automatiques : 41 réussis sur 41. `flutter analyze` : aucun problème.
+Le workflow GitHub Actions a réussi le 27 décembre 2026 : analyse, 41 tests et compilation de l'APK ([exécution](https://github.com/ferfaouzi/FACTORY-apk/actions/runs/52074590785)).
 
 ### Particularité de l'émulateur
 
@@ -41,7 +42,6 @@ Rien.
 
 ## Bloqué
 
-- Exécution du workflow GitHub Actions : aucun dépôt GitHub n'est encore choisi.
 - Publication par l'API TikTok : il faut un compte développeur, un serveur et l'examen de TikTok. Voir [docs/TIKTOK.md](docs/TIKTOK.md).
 
 ## Non testé
